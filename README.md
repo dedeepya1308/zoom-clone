@@ -80,13 +80,6 @@ meetings (1) ────────< participants (many)
 
 The room stores participant list, host mute state, and removals in SQLite, and is laid out for desktop and mobile. Open room views poll the attendee list every three seconds. The camera and microphone buttons request browser device permission and toggle local capture; the camera preview is shown only in that browser. Audio/video are not sent to other participants because there is no WebRTC signaling or media transport. Host control visibility is a client-side demo check; there is no authentication or authorization, so do not expose it publicly as-is. Add signed-in host authorization plus a real-time provider such as LiveKit, Daily, or a maintained WebRTC stack for production use.
 
-## Interview walkthrough
-
-1. **Why split the app into two services?** The requested stack calls for Next.js and Python. The browser owns presentation and interaction; FastAPI owns validation, unique ID allocation, and persistence.
-2. **How is an ID made unique?** A cryptographically sourced random nine digit code is generated, and the SQLite `UNIQUE` constraint remains the final authority. A collision triggers a retry.
-3. **How does joining work?** The client accepts a numeric code or an invite URL, extracts the meeting code, asks the API to validate it, then shows the room only after a successful response.
-4. **Why store timestamps as ISO 8601?** It is portable between Python, JSON, and JavaScript and sorts consistently when normalized to UTC.
-5. **What would production need?** Authentication and authorization, migrations, rate limits, durable deployment storage, timezone-aware scheduling UX, tests/observability, and a real-time media/signaling provider.
 
 ## API outline
 
