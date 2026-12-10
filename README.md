@@ -82,3 +82,4 @@ The room stores participant list, host mute state, and removals in SQLite, and i
 - `GET /api/meetings/{meeting_id}/participants`
 - `POST /api/meetings/{meeting_id}/mute-all`
 - `DELETE /api/meetings/{meeting_id}/participants/{participant_id}`
+# zoom-clone
