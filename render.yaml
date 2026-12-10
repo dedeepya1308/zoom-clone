@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: zoom-clone-api
+    runtime: python
+    plan: starter
+    region: oregon
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    disk:
+      name: zoom-clone-sqlite
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_PATH
+        value: /var/data/meetings.db
+      - key: CORS_ORIGINS
+        value: https://zoom-clone-web.onrender.com,http://localhost:3000
+
+  - type: web
+    name: zoom-clone-web
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: NEXT_PUBLIC_API_URL
+        value: https://zoom-clone-api.onrender.com/api

@@ -1,0 +1,8 @@
+node_modules/
+.next/
+__pycache__/
+*.py[cod]
+backend/meetings.db
+.venv/
+.env*
+!.env.example
