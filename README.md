@@ -36,9 +36,9 @@ Open `http://localhost:3000`. To use another API URL, set `NEXT_PUBLIC_API_URL` 
 
 ## Deploy to Render
 
-The root `render.yaml` defines separate Next.js and FastAPI web services. Create a Render Blueprint from the connected Git repository and deploy it. The frontend URL is `https://zoom-clone-web.onrender.com`; the API URL is `https://zoom-clone-api.onrender.com`.
+The root `render.yaml` defines separate free Next.js and FastAPI web services. Create a Render Blueprint from the connected Git repository and deploy it. The frontend URL is `https://zoom-clone-web.onrender.com`; the API URL is `https://zoom-clone-api.onrender.com`.
 
-The API Blueprint uses a paid Starter web service with a 1 GB persistent disk because Render's free web services have ephemeral filesystems and would lose SQLite data on restarts or deploys. The frontend uses a free web service, which may spin down after inactivity. Update `CORS_ORIGINS` and `NEXT_PUBLIC_API_URL` in `render.yaml` if Render assigns different service names or you use a custom domain. The API stores its database at `/var/data/meetings.db` on the mounted disk.
+This is configured as a free demo. Both services may spin down after inactivity, and the API's SQLite database is stored at `/tmp/meetings.db` on Render's ephemeral filesystem. Meeting data can be reset whenever the API restarts or redeploys. Use a paid service with a persistent disk or migrate to a managed database to retain data. Update `CORS_ORIGINS` and `NEXT_PUBLIC_API_URL` in `render.yaml` if Render assigns different service names or you use a custom domain.
 
 ## Features
 
