@@ -34,11 +34,27 @@ npm run dev
 
 Open `http://localhost:3000`. To use another API URL, set `NEXT_PUBLIC_API_URL` before starting Next.js (the default is `http://localhost:8000/api`).
 
-## Deploy to Render
+## Deploy to Railway
 
-The root `render.yaml` defines separate free Next.js and FastAPI web services. Create a Render Blueprint from the connected Git repository and deploy it. The frontend URL is `https://zoom-clone-web.onrender.com`; the API URL is `https://zoom-clone-api.onrender.com`.
+Deploy the GitHub repository as two Railway services in one project. This is a monorepo, so set a root directory for each service. Railway's guide recommends creating empty services first, then connecting the repo and setting each service root.
 
-This is configured as a free demo. Both services may spin down after inactivity, and the API's SQLite database is stored at `/tmp/meetings.db` on Render's ephemeral filesystem. Meeting data can be reset whenever the API restarts or redeploys. Use a paid service with a persistent disk or migrate to a managed database to retain data. Update `CORS_ORIGINS` and `NEXT_PUBLIC_API_URL` in `render.yaml` if Render assigns different service names or you use a custom domain.
+### API service
+
+1. Create an empty service named `api`, connect the `zoom-clone` GitHub repository, and set its root directory to `/backend`.
+2. Set the build command to `pip install -r requirements.txt`.
+3. Set the start command to `uvicorn main:app --host 0.0.0.0 --port $PORT`.
+4. Attach a Railway volume mounted at `/data`.
+5. Set `DATABASE_PATH` to `/data/meetings.db` and `CORS_ORIGINS` to `https://${{web.RAILWAY_PUBLIC_DOMAIN}},http://localhost:3000`.
+6. Deploy the API and generate a public domain in Settings → Networking.
+
+### Frontend service
+
+1. Create an empty service named `web`, connect the same GitHub repository, and set its root directory to `/`.
+2. Set the build command to `npm ci && npm run build` and the start command to `npm start`.
+3. Set `NEXT_PUBLIC_API_URL` to `https://${{api.RAILWAY_PUBLIC_DOMAIN}}/api` before building.
+4. Deploy the frontend and generate its public domain. The API's `CORS_ORIGINS` reference uses that domain.
+
+Railway mounts volumes at runtime; the API creates the SQLite file on first startup. The volume preserves it across deploys. Railway currently lists a 0.5 GB volume cap on its Free plan; compute and other usage are limited too, and usage beyond included credits may be billable. Check the current [Railway plan limits](https://docs.railway.com/pricing/plans) before deploying.
 
 ## Features
 
